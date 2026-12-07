@@ -1,9 +1,9 @@
-﻿using ECommerce.Api.Entities;
+﻿using Moq;
+using Xunit;
+using ECommerce.Api.DTOs;
+using ECommerce.Api.Entities;
 using ECommerce.Api.Repositories;
 using ECommerce.Api.Services;
-using Moq;
-using System.Timers;
-using Xunit;
 
 namespace ECommerce.Tests;
 
@@ -19,28 +19,36 @@ public class CategoryServiceTests
     }
 
     [Fact]
-    public async Task GetCategoriesAsync_ShouldReturnAllCategories()
+    public async Task CreateAsync_ValidCategory_CreatesAndReturnsCategory()
     {
-        var sampleCategories = new List<Category>
-        {
-            new Category { CategoryId = 1, Name = "Electronics" },
-            new Category { CategoryId = 2, Name = "Books" }
-        };
+        var dto = new CreateCategoryDto("Electronics", "Devices", true);
+        _mockRepo.Setup(r => r.ExistsByNameAsync("Electronics", null)).ReturnsAsync(false);
+        _mockRepo.Setup(r => r.AddAsync(It.IsAny<Category>()))
+            .ReturnsAsync((Category c) => { c.CategoryId = 1; return c; });
 
-        _mockRepo.Setup(r => r.GetAllAsync()).ReturnsAsync(sampleCategories);
+        var result = await _service.CreateAsync(dto);
 
-        var result = await _service.GetCategoriesAsync();
-
-        Assert.Equal(2, result.Count());
-        _mockRepo.Verify(r => r.GetAllAsync(), Times.Once);
+        Assert.Equal(1, result.CategoryId);
+        Assert.Equal("Electronics", result.CategoryName);
+        _mockRepo.Verify(r => r.AddAsync(It.IsAny<Category>()), Times.Once);
     }
 
     [Fact]
-    public async Task CreateCategoryAsync_EmptyName_ShouldThrowArgumentException()
+    public async Task CreateAsync_DuplicateName_ThrowsInvalidOperationException()
     {
-        var invalidCategory = new Category { Name = "" };
+        var dto = new CreateCategoryDto("Electronics", "Duplicate", true);
+        _mockRepo.Setup(r => r.ExistsByNameAsync("Electronics", null)).ReturnsAsync(true);
 
-        await Assert.ThrowsAsync<ArgumentException>(() => _service.CreateCategoryAsync(invalidCategory));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.CreateAsync(dto));
+        _mockRepo.Verify(r => r.AddAsync(It.IsAny<Category>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task CreateAsync_EmptyName_ThrowsArgumentException()
+    {
+        var dto = new CreateCategoryDto(" ", "Desc", true);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => _service.CreateAsync(dto));
         _mockRepo.Verify(r => r.AddAsync(It.IsAny<Category>()), Times.Never);
     }
 }

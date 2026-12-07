@@ -15,22 +15,20 @@ public class HealthController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Get()
+    public async Task<ActionResult<HealthCheckResponse>> Get()
     {
         var canConnectDb = await _dbContext.Database.CanConnectAsync();
+
         if (!canConnectDb)
         {
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
-            {
-                api = "ok",
-                database = "unreachable"
-            });
+            return StatusCode(
+                StatusCodes.Status503ServiceUnavailable,
+                new HealthCheckResponse("ok", "unreachable")
+            );
         }
 
-        return Ok(new
-        {
-            api = "ok",
-            database = "connected"
-        });
+        return Ok(new HealthCheckResponse("ok", "connected"));
     }
 }
+
+public sealed record HealthCheckResponse(string Api, string Database);

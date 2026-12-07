@@ -1,10 +1,12 @@
-﻿using ECommerce.Api.Entities;
+﻿using ECommerce.Api.DTOs;
 
 namespace ECommerce.Api.Services;
 
 public interface ICategoryService
 {
-    Task<IEnumerable<Category>> GetCategoriesAsync();
-    Task<Category?> GetCategoryByIdAsync(int id);
-    Task CreateCategoryAsync(Category category);
+    Task<IEnumerable<CategoryDto>> GetAllAsync();
+    Task<CategoryDto?> GetByIdAsync(int id);
+    Task<CategoryDto> CreateAsync(CreateCategoryDto dto);
+    Task<bool> UpdateAsync(int id, UpdateCategoryDto dto);
+    Task<bool> DeleteAsync(int id);
 }
