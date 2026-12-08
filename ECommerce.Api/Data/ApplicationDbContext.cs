@@ -10,6 +10,7 @@ public class ApplicationDbContext : DbContext
     {
     }
 
+    public DbSet<User> Users => Set<User>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
 
@@ -17,56 +18,34 @@ public class ApplicationDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<Category>(entity =>
+        modelBuilder.Entity<User>(entity =>
         {
-            entity.HasKey(c => c.CategoryId);
+            entity.ToTable("Users");
+            entity.HasKey(u => u.UserId);
+            entity.Property(u => u.UserId).ValueGeneratedOnAdd();
 
-            entity.HasIndex(c => c.CategoryName).IsUnique();
+            entity.Property(u => u.FullName)
+                .HasMaxLength(150)
+                .IsRequired();
 
-            entity.Property(c => c.CategoryName)
-                  .HasMaxLength(100)
-                  .IsRequired();
+            entity.Property(u => u.Email)
+                .HasMaxLength(150)
+                .IsRequired();
 
-            entity.Property(c => c.Description)
-                  .HasMaxLength(250);
+            entity.HasIndex(u => u.Email)
+                .IsUnique();
 
-            entity.Property(c => c.IsActive)
-                  .HasDefaultValue(true);
-        });
+            entity.Property(u => u.PasswordHash)
+                .HasMaxLength(512)
+                .IsRequired();
 
-        modelBuilder.Entity<Product>(entity =>
-        {
-            entity.HasKey(p => p.ProductId);
+            entity.Property(u => u.Role)
+                .HasMaxLength(30)
+                .HasDefaultValue("Customer")
+                .IsRequired();
 
-            entity.Property(p => p.ProductName)
-                  .HasMaxLength(150)
-                  .IsRequired();
-
-            entity.Property(p => p.Description)
-                  .HasMaxLength(500);
-
-            entity.Property(p => p.SKU)
-                  .HasMaxLength(50)
-                  .IsRequired();
-
-            entity.HasIndex(p => p.SKU).IsUnique();
-
-            entity.Property(p => p.Price)
-                  .HasPrecision(18, 2);
-
-            entity.Property(p => p.StockQuantity)
-                  .HasDefaultValue(0);
-
-            entity.Property(p => p.CreatedAt)
-                  .HasDefaultValueSql("SYSUTCDATETIME()");
-
-            entity.Property(p => p.IsActive)
-                  .HasDefaultValue(true);
-
-            entity.HasOne(p => p.Category)
-                  .WithMany(c => c.Products)
-                  .HasForeignKey(p => p.CategoryId)
-                  .OnDelete(DeleteBehavior.Restrict);
+            entity.Property(u => u.CreatedAt)
+                .IsRequired();
         });
     }
 }
