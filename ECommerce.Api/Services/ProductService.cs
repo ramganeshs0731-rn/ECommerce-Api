@@ -21,6 +21,68 @@ public class ProductService : IProductService
         return items.Select(MapToDto);
     }
 
+    public async Task<ECommerce.Api.DTOs.PagedResult<ProductDto>> SearchAsync(
+        string? search,
+        int? categoryId,
+        decimal? minPrice,
+        decimal? maxPrice,
+        string sortBy = "name",
+        string sortDir = "asc",
+        int page = 1,
+        int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        page = page < 1 ? 1 : page;
+        pageSize = pageSize < 1 ? 20 : Math.Min(pageSize, 100);
+
+        var allProducts = await _productRepository.GetAllWithCategoryAsync();
+        var query = allProducts.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(p =>
+                p.ProductName.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (categoryId.HasValue && categoryId.Value > 0)
+        {
+            query = query.Where(p => p.CategoryId == categoryId.Value);
+        }
+
+        if (minPrice.HasValue)
+        {
+            query = query.Where(p => p.Price >= minPrice.Value);
+        }
+
+        if (maxPrice.HasValue)
+        {
+            query = query.Where(p => p.Price <= maxPrice.Value);
+        }
+
+        var isDesc = string.Equals(sortDir, "desc", StringComparison.OrdinalIgnoreCase);
+        query = (sortBy?.ToLowerInvariant(), isDesc) switch
+        {
+            ("price", true) => query.OrderByDescending(p => p.Price),
+            ("price", false) => query.OrderBy(p => p.Price),
+            ("name", true) => query.OrderByDescending(p => p.ProductName),
+            _ => query.OrderBy(p => p.ProductName)
+        };
+
+        var filteredList = query.ToList();
+        var totalCount = filteredList.Count;
+
+        var items = filteredList
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(MapToDto)
+            .ToList();
+
+        return new ECommerce.Api.DTOs.PagedResult<ProductDto>(items, totalCount, page, pageSize);
+    }
+
     public async Task<ProductDto?> GetByIdAsync(int id)
     {
         var item = await _productRepository.GetByIdWithCategoryAsync(id);

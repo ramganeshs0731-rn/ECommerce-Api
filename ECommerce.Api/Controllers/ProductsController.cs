@@ -21,6 +21,32 @@ public class ProductsController : ControllerBase
     public async Task<ActionResult<IEnumerable<ProductDto>>> GetAll() =>
         Ok(await _productService.GetAllAsync());
 
+    [HttpGet("search")]
+    public async Task<ActionResult<ECommerce.Api.DTOs.PagedResult<ProductDto>>> Search(
+      [FromQuery] string? search,
+      [FromQuery] int? categoryId,
+      [FromQuery] decimal? minPrice,
+      [FromQuery] decimal? maxPrice,
+      [FromQuery] string sortBy = "name",
+      [FromQuery] string sortDir = "asc",
+      [FromQuery] int page = 1,
+      [FromQuery] int pageSize = 20,
+      CancellationToken cancellationToken = default)
+    {
+        var result = await _productService.SearchAsync(
+            search,
+            categoryId,
+            minPrice,
+            maxPrice,
+            sortBy,
+            sortDir,
+            page,
+            pageSize,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ProductDto>> GetById(int id)
     {
