@@ -1,0 +1,46 @@
+<section class="orders-page">
+  <div class="orders-container">
+    <div class="header-row">
+      <h1>My Orders</h1>
+      <a routerLink="/checkout" class="secondary-btn">New Checkout</a>
+    </div>
+
+    @if (loading()) {
+      <p class="status-text">Loading orders...</p>
+    } @else if (errorMessage()) {
+      <div class="alert-error" role="alert">{{ errorMessage() }}</div>
+    } @else if (orders().length === 0) {
+      <div class="empty-card">
+        <p>You have not placed any orders yet.</p>
+        <a routerLink="/checkout" class="primary-btn">Go to Checkout</a>
+      </div>
+    } @else {
+      <div class="orders-list">
+        @for (order of orders(); track order.orderId) {
+          <article class="order-card">
+            <div class="order-top">
+              <div>
+                <h2>Order #{{ order.orderId }}</h2>
+                <p class="muted">{{ order.orderDate | date:'medium' }}</p>
+              </div>
+              <div class="right-align">
+                <span class="status-badge">{{ order.orderStatus }}</span>
+                <div class="total-text">{{ order.totalAmount | currency:'INR' }}</div>
+              </div>
+            </div>
+
+            <div class="order-meta">
+              <span><strong>Items:</strong> {{ order.totalItems }}</span>
+              <span><strong>Payment:</strong> {{ order.paymentStatus ?? 'N/A' }}</span>
+              <span><strong>Address:</strong> {{ order.deliveryAddress }}</span>
+            </div>
+
+            <div class="order-actions">
+              <a [routerLink]="['/orders', order.orderId]" class="link-btn">View Details</a>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>

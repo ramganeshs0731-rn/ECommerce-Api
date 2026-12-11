@@ -1,0 +1,72 @@
+<section class="cart-page">
+  <div class="cart-header">
+    <h2>Shopping Cart</h2>
+    <a routerLink="/products" class="back-link">Back to Products</a>
+  </div>
+
+  <p *ngIf="loading" class="info-msg">Loading cart...</p>
+  <p *ngIf="statusMessage" class="status-msg">{{ statusMessage }}</p>
+  <p *ngIf="errorMessage" class="error-msg">{{ errorMessage }}</p>
+
+  <div *ngIf="!loading && cart.items.length === 0" class="empty-cart">
+    Your shopping cart is empty.
+  </div>
+
+  <div *ngIf="cart.items.length > 0" class="cart-container">
+    <div *ngFor="let item of cart.items" class="cart-item-card">
+      <div class="item-details">
+        <h4>{{ item.productName }}</h4>
+        <p class="item-meta">
+          Price: {{ item.unitPrice | currency }} | Stock: {{ item.stockQuantity }}
+        </p>
+        <p class="item-subtotal">Subtotal: <strong>{{ item.subtotal | currency }}</strong></p>
+      </div>
+
+      <div class="item-actions">
+        <button
+          type="button"
+          class="qty-btn"
+          [disabled]="submitting || item.quantity <= 1"
+          (click)="updateQuantity(item.productId, item.quantity - 1)">
+          -
+        </button>
+        <span class="qty-value">{{ item.quantity }}</span>
+        <button
+          type="button"
+          class="qty-btn"
+          [disabled]="submitting || item.quantity >= item.stockQuantity"
+          (click)="updateQuantity(item.productId, item.quantity + 1)">
+          +
+        </button>
+        <button
+          type="button"
+          class="order-item-btn"
+          [disabled]="submitting"
+          (click)="orderItem(item.productId, item.quantity)">
+          Order Now
+        </button>
+        <button
+          type="button"
+          class="remove-btn"
+          [disabled]="submitting"
+          (click)="removeItem(item.productId)">
+          Remove
+        </button>
+      </div>
+    </div>
+
+    <div class="cart-summary">
+      <div class="summary-totals">
+        <div>Total Items: <strong>{{ cart.totalItems }}</strong></div>
+        <div>Grand Total: <strong>{{ cart.totalAmount | currency }}</strong></div>
+      </div>
+      <button
+        type="button"
+        class="order-all-btn"
+        [disabled]="submitting"
+        (click)="orderAll()">
+        {{ submitting ? 'Placing Order...' : 'Order All' }}
+      </button>
+    </div>
+  </div>
+</section>

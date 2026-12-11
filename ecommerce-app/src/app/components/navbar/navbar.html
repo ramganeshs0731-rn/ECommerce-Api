@@ -1,0 +1,42 @@
+<header class="top-nav">
+  <div class="nav-container">
+    <a routerLink="/products" class="brand-name">Shop</a>
+
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a
+        routerLink="/products"
+        routerLinkActive="active-link"
+        class="nav-link">
+        Products
+      </a>
+
+      <a
+        routerLink="/cart"
+        routerLinkActive="active-link"
+        class="nav-link">
+        Cart
+      </a>
+
+      <a
+        routerLink="/orders"
+        routerLinkActive="active-link"
+        class="nav-link">
+        Orders
+      </a>
+
+      <a
+        *ngIf="isAdmin"
+        routerLink="/categories"
+        routerLinkActive="active-link"
+        class="nav-link">
+        Categories
+      </a>
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" class="logout-btn" (click)="logoutClicked.emit()">
+        Logout
+      </button>
+    </div>
+  </div>
+</header>

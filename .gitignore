@@ -1,0 +1,32 @@
+
+# Visual Studio
+.vs/
+**/.vs/
+
+# Build folders
+bin/
+obj/
+
+# Node modules
+node_modules/
+**/node_modules/
+
+# Angular build
+dist/
+.angular/
+
+# Environment files
+.env
+.env.*
+
+# IDE files
+.vscode/
+*.user
+*.suo
+*.cache
+*.vsidx
+
+# Logs
+*.log
+
+ecommerce-app-backup/

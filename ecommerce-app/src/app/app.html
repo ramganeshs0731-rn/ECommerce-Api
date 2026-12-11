@@ -1,0 +1,8 @@
+<app-navbar
+  *ngIf="!isAuthRoute && authService.isAuthenticated()"
+  [isAdmin]="authService.isAdmin()"
+  (logoutClicked)="logout()" />
+
+<main class="main-content">
+  <router-outlet />
+</main>

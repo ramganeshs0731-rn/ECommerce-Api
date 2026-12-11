@@ -1,0 +1,106 @@
+<section class="details-page">
+  <div class="details-container">
+    <div class="header-row">
+      <a routerLink="/orders" class="link-btn">&larr; Back to Orders</a>
+      <a routerLink="/checkout" class="secondary-btn">Continue Shopping</a>
+    </div>
+
+    @if (justPlaced()) {
+      <div class="alert-success" role="status">
+        Order placed! Here is your order confirmation and summary.
+      </div>
+    }
+
+    @if (actionMessage()) {
+      <div class="alert-success" role="status">
+        {{ actionMessage() }}
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="alert-error" role="alert">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    @if (loading()) {
+      <p class="status-text">Loading order details...</p>
+    } @else if (order(); as currentOrder) {
+      <div class="details-card">
+        <div class="order-header">
+          <div>
+            <h1>Order #{{ currentOrder.orderId }}</h1>
+            <p class="muted">Placed on {{ currentOrder.orderDate | date:'medium' }}</p>
+          </div>
+          <span class="status-badge">{{ currentOrder.orderStatus }}</span>
+        </div>
+
+        <div class="info-grid">
+          <div>
+            <strong>Delivery Address</strong>
+            <p>{{ currentOrder.deliveryAddress }}</p>
+          </div>
+          <div>
+            <strong>Total Amount</strong>
+            <p class="amount-bold">{{ currentOrder.totalAmount | currency:'INR' }}</p>
+          </div>
+        </div>
+
+        <h2>Items</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Unit Price</th>
+              <th>Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of currentOrder.items; track item.orderItemId) {
+              <tr>
+                <td>{{ item.productName }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.unitPrice | currency:'INR' }}</td>
+                <td>{{ item.lineTotal | currency:'INR' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <h2>Payments</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (payment of currentOrder.payments; track payment.paymentId) {
+              <tr>
+                <td>{{ payment.paymentMethod }}</td>
+                <td>{{ payment.amount | currency:'INR' }}</td>
+                <td>{{ payment.paymentStatus }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (canCancel()) {
+          <div class="footer-actions">
+            <button
+              type="button"
+              class="danger-btn"
+              [disabled]="cancelling()"
+              (click)="cancelOrder()"
+            >
+              {{ cancelling() ? 'Cancelling...' : 'Cancel Order' }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

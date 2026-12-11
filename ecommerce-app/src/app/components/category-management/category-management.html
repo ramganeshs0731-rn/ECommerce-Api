@@ -1,0 +1,68 @@
+<section class="page-panel">
+  <h2>Category Management</h2>
+
+  <form class="form-card" (ngSubmit)="saveCategory()">
+    <h3>{{ editingId ? 'Edit Category' : 'Add Category' }}</h3>
+    <div class="form-row">
+      <label for="categoryName">Category Name</label>
+      <input
+        id="categoryName"
+        name="categoryName"
+        type="text"
+        [(ngModel)]="formModel.categoryName"
+        required />
+    </div>
+    <div class="form-row">
+      <label for="categoryDescription">Description</label>
+      <input
+        id="categoryDescription"
+        name="categoryDescription"
+        type="text"
+        [(ngModel)]="formModel.description" />
+    </div>
+    <div class="form-row inline-row">
+      <input
+        id="categoryActive"
+        name="categoryActive"
+        type="checkbox"
+        [(ngModel)]="formModel.isActive" />
+      <label for="categoryActive">Active</label>
+    </div>
+    <div class="btn-group">
+      <button type="submit" class="primary-btn">
+        {{ editingId ? 'Update Category' : 'Add Category' }}
+      </button>
+      <button *ngIf="editingId" type="button" class="secondary-btn" (click)="resetForm()">
+        Cancel
+      </button>
+    </div>
+  </form>
+
+  <p *ngIf="errorMessage" class="error-text">{{ errorMessage }}</p>
+
+  <table class="data-table" *ngIf="categories.length > 0; else noCategories">
+    <thead>
+      <tr>
+        <th>Category Name</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let category of categories" [appHighlightInactive]="category.isActive">
+        <td>{{ category.categoryName }}</td>
+        <td>{{ category.description || '-' }}</td>
+        <td>{{ category.isActive | statusLabel }}</td>
+        <td class="btn-group">
+          <button type="button" class="secondary-btn" (click)="startEdit(category)">Edit</button>
+          <button type="button" class="danger-btn" (click)="deleteCategory(category.categoryId)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ng-template #noCategories>
+    <p class="muted-text">No categories available.</p>
+  </ng-template>
+</section>

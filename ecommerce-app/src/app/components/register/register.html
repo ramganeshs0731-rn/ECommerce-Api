@@ -1,0 +1,62 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <span class="badge">Account Registration</span>
+      <h2>Create account</h2>
+      <p>Register with your details and choose Customer or Admin.</p>
+    </div>
+
+    <form class="auth-form" (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label for="regName">Full Name</label>
+        <input
+          id="regName"
+          name="name"
+          type="text"
+          placeholder="Enter your full name"
+          [(ngModel)]="model.name"
+          required />
+      </div>
+
+      <div class="field">
+        <label for="regEmail">Email Address</label>
+        <input
+          id="regEmail"
+          name="email"
+          type="email"
+          placeholder="you@example.com"
+          [(ngModel)]="model.email"
+          required />
+      </div>
+
+      <div class="field">
+        <label for="regPassword">Password</label>
+        <input
+          id="regPassword"
+          name="password"
+          type="password"
+          placeholder="At least 8 characters"
+          [(ngModel)]="model.password"
+          required />
+      </div>
+
+      <div class="field">
+        <label for="regRole">Role</label>
+        <select id="regRole" name="role" [(ngModel)]="model.role" required>
+          <option value="Customer">Customer</option>
+          <option value="Admin">Admin</option>
+        </select>
+      </div>
+
+      <p *ngIf="errorMessage" class="error-msg">{{ errorMessage }}</p>
+
+      <div class="actions">
+        <button type="submit">Create Account</button>
+      </div>
+    </form>
+
+    <p class="switch-link">
+      Already have an account? <a routerLink="/login">Sign in</a>
+    </p>
+  </div>
+</section>

@@ -1,0 +1,30 @@
+<section class="product-details-page">
+  <a routerLink="/products" class="back-link">Back to Products</a>
+
+  <p *ngIf="loading">Loading product details...</p>
+  <p *ngIf="!loading && errorMessage" class="error-msg">{{ errorMessage }}</p>
+  <p *ngIf="actionMessage" class="status-msg">{{ actionMessage }}</p>
+
+  <div *ngIf="!loading && product" class="details-card">
+    <h2>{{ product.productName }}</h2>
+    <span class="status-pill">{{ product.isActive | statusLabel }}</span>
+
+    <p class="desc">{{ product.description }}</p>
+    <p><strong>SKU:</strong> {{ product.sku }}</p>
+    <p><strong>Category:</strong> {{ product.categoryName }}</p>
+    <p><strong>Price:</strong> {{ product.price | currency }}</p>
+    <p><strong>Available Stock:</strong> {{ product.stockQuantity }}</p>
+
+    <div *ngIf="!authService.isAdmin()" class="details-actions">
+      <button type="button" (click)="addToCart()">Add to Cart</button>
+      <button
+        *ngIf="cartService.getQuantity(product.productId) > 0"
+        type="button"
+        class="remove-btn"
+        (click)="removeFromCart()">
+        Remove from Cart ({{ cartService.getQuantity(product.productId) }})
+      </button>
+      <button type="button" (click)="buyNow()">Buy Now</button>
+    </div>
+  </div>
+</section>
