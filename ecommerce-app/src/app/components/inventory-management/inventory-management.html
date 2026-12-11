@@ -1,0 +1,108 @@
+<section class="inventory-page">
+  <div class="page-header">
+    <div>
+      <h2>Inventory Management</h2>
+      <p class="subtitle">Monitor stock levels, low-stock alerts, and adjust product quantities</p>
+    </div>
+
+    <div class="tab-group">
+      <button type="button" [class.active]="activeTab() === 'All'" (click)="activeTab.set('All')">
+        All ({{ items().length }})
+      </button>
+      <button type="button" [class.active]="activeTab() === 'LowStock'" (click)="activeTab.set('LowStock')">
+        Low Stock ({{ lowStockItems().length }})
+      </button>
+      <button type="button" [class.active]="activeTab() === 'OutOfStock'" (click)="activeTab.set('OutOfStock')">
+        Out of Stock ({{ outOfStockItems().length }})
+      </button>
+    </div>
+  </div>
+
+  @if (serviceError()) {
+    <div class="alert-error">{{ serviceError() }}</div>
+  }
+
+  @if (statusMessage(); as msg) {
+    <div class="alert-success">{{ msg }}</div>
+  }
+
+  <div class="content-layout">
+    <div class="card">
+      <h3>Stock List ({{ activeTab() }})</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>SKU</th>
+            <th>Available</th>
+            <th>Reorder</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of visibleItems(); track item.productId) {
+            <tr>
+              <td>{{ item.productName }}</td>
+              <td>{{ item.sku }}</td>
+              <td>{{ item.availableStock }}</td>
+              <td>{{ item.reorderLevel }}</td>
+              <td>
+                <span class="badge" [class]="item.stockStatus.toLowerCase()">
+                  {{ item.stockStatus }}
+                </span>
+              </td>
+              <td>
+                <button type="button" class="btn-secondary" (click)="selectForAdjustment(item)">
+                  Adjust
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6">No products match this stock view.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <form class="card adjust-form" (ngSubmit)="submitAdjustment()">
+      <h3>Adjust Stock</h3>
+
+      <label>
+        Product
+        <select [ngModel]="selectedProductId()" (ngModelChange)="selectedProductId.set(+$event)" name="productId">
+          @for (item of items(); track item.productId) {
+            <option [value]="item.productId">{{ item.productName }} ({{ item.availableStock }})</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Quantity Delta (+ add / - deduct)
+        <input
+          type="number"
+          name="quantityDelta"
+          [ngModel]="quantityDelta()"
+          (ngModelChange)="quantityDelta.set($event === null ? 0 : +$event)"
+        />
+      </label>
+
+      <label>
+        Reorder Level (optional)
+        <input
+          type="number"
+          min="0"
+          name="reorderLevel"
+          [ngModel]="reorderLevelInput()"
+          (ngModelChange)="reorderLevelInput.set($event === '' || $event === null ? null : +$event)"
+        />
+      </label>
+
+      @if (formError(); as err) {
+        <div class="alert-error">{{ err }}</div>
+      }
+
+      <button type="submit" class="btn-primary">Apply Stock Adjustment</button>
+    </form>
+  </div>
+</section>

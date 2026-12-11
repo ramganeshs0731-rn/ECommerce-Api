@@ -18,6 +18,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<Inventory> Inventories => Set<Inventory>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -243,6 +244,34 @@ public class ApplicationDbContext : DbContext
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasIndex(p => p.OrderId);
+        });
+
+        modelBuilder.Entity<Inventory>(entity =>
+        {
+            entity.ToTable("Inventory");
+            entity.HasKey(i => i.InventoryId);
+            entity.Property(i => i.InventoryId).ValueGeneratedOnAdd();
+
+            entity.Property(i => i.ProductId)
+                .IsRequired();
+
+            entity.Property(i => i.AvailableStock)
+                .IsRequired();
+
+            entity.Property(i => i.ReorderLevel)
+                .IsRequired();
+
+            entity.Property(i => i.LastUpdated)
+                .IsRequired();
+
+            entity.HasIndex(i => i.ProductId)
+                .IsUnique();
+
+            entity.HasOne(i => i.Product)
+                .WithOne()
+                .HasForeignKey<Inventory>(i => i.ProductId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

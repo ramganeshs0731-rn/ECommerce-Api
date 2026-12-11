@@ -1,0 +1,92 @@
+<section class="dashboard-page">
+  <div class="dashboard-header">
+    <div>
+      <h2>Admin Dashboard</h2>
+      <p class="subtitle">Store revenue, order statistics, and stock health</p>
+    </div>
+    <button type="button" class="btn-primary" (click)="refresh()">Refresh</button>
+  </div>
+
+  @if (loading()) {
+    <div class="card">Loading dashboard metrics...</div>
+  }
+
+  @if (error()) {
+    <div class="alert-error">{{ error() }}</div>
+  }
+
+  @if (summary(); as s) {
+    <div class="kpi-grid">
+      <div class="kpi-card" data-testid="kpi-sales">
+        <span class="kpi-label">Total Sales</span>
+        <strong class="kpi-value">{{ s.totalSales | currency:'INR' }}</strong>
+      </div>
+      <div class="kpi-card" data-testid="kpi-orders">
+        <span class="kpi-label">Total Orders</span>
+        <strong class="kpi-value">{{ s.totalOrders }}</strong>
+      </div>
+      <div class="kpi-card" data-testid="kpi-products">
+        <span class="kpi-label">Total Products</span>
+        <strong class="kpi-value">{{ s.totalProducts }}</strong>
+      </div>
+      <div class="kpi-card" data-testid="kpi-customers">
+        <span class="kpi-label">Total Customers</span>
+        <strong class="kpi-value">{{ s.totalCustomers }}</strong>
+      </div>
+    </div>
+  }
+
+  @if (report(); as r) {
+    <div class="panels-grid">
+      <div class="card">
+        <h3>Order Status Summary</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Orders</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of filteredOrderStatuses(); track row.orderStatus) {
+              <tr>
+                <td>{{ row.orderStatus }}</td>
+                <td>{{ row.orderCount }}</td>
+                <td>{{ row.totalAmount | currency:'INR' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="3">No order statistics available.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Product-Wise Sales</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Orders</th>
+              <th>Units</th>
+              <th>Sales</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (prod of r.productSales; track prod.productId) {
+              <tr>
+                <td>{{ prod.productName }}</td>
+                <td>{{ prod.orderCount }}</td>
+                <td>{{ prod.unitsSold }}</td>
+                <td>{{ prod.totalSales | currency:'INR' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4">No product sales recorded yet.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</section>

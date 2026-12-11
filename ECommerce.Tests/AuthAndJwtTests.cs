@@ -1,10 +1,13 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
+using System.Reflection;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using Moq;
 using Xunit;
+using ECommerce.Api.Controllers;
 using ECommerce.Api.DTOs;
 using ECommerce.Api.Entities;
 using ECommerce.Api.Repositories;
@@ -171,5 +174,29 @@ public class AuthAndJwtTests
 
         Assert.ThrowsAny<SecurityTokenException>(() =>
             handler.ValidateToken(tamperedToken, parameters, out _));
+    }
+
+    [Theory]
+    [InlineData(typeof(InventoryController))]
+    [InlineData(typeof(DashboardController))]
+    public void AdminControllers_RequireAdminRole(Type controllerType)
+    {
+        var authorizeAttr = controllerType.GetCustomAttribute<AuthorizeAttribute>(inherit: true);
+
+        Assert.NotNull(authorizeAttr);
+        Assert.Equal("Admin", authorizeAttr.Roles);
+    }
+
+    [Theory]
+    [InlineData(typeof(InventoryController))]
+    [InlineData(typeof(DashboardController))]
+    public void AdminControllerActions_DoNotAllowAnonymous(Type controllerType)
+    {
+        var publicActions = controllerType
+            .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly);
+
+        Assert.NotEmpty(publicActions);
+        Assert.All(publicActions, method =>
+            Assert.Null(method.GetCustomAttribute<AllowAnonymousAttribute>(inherit: true)));
     }
 }

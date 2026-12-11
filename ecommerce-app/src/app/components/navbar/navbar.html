@@ -11,6 +11,7 @@
       </a>
 
       <a
+        *ngIf="!isAdmin"
         routerLink="/cart"
         routerLinkActive="active-link"
         class="nav-link">
@@ -30,6 +31,22 @@
         routerLinkActive="active-link"
         class="nav-link">
         Categories
+      </a>
+
+      <a
+        *ngIf="isAdmin"
+        routerLink="/admin/dashboard"
+        routerLinkActive="active-link"
+        class="nav-link">
+        Dashboard
+      </a>
+
+      <a
+        *ngIf="isAdmin"
+        routerLink="/admin/inventory"
+        routerLinkActive="active-link"
+        class="nav-link">
+        Inventory
       </a>
     </nav>
 
